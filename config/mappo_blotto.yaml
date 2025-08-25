@@ -1,0 +1,109 @@
+# Colonel Blotto MAPPO Training Configuration
+# 使用 Ray RLlib 訓練 MAPPO 智能體
+
+# 環境配置
+env_config:
+  num_fields: 3           # 戰場數量
+  num_total_units: 20     # 每回合總單位數
+  num_rounds: 10          # 每局遊戲回合數
+  render_mode: null       # 渲染模式: 'human', 'ansi', null
+
+# 訓練配置
+training:
+  algorithm: "PPO"        # 使用 PPO 算法 (MAPPO 的基礎)
+  framework: "torch"      # 使用 PyTorch 框架
+  num_workers: 4          # 並行工作者數量
+  num_envs_per_worker: 1  # 每個工作者的環境數量
+  training_iterations: 1000000  # 總訓練迭代次數
+  
+  # 批次和採樣配置
+  rollout_fragment_length: 200    # 每次採樣的步數
+  train_batch_size: 4000          # 訓練批次大小
+  sgd_minibatch_size: 128         # SGD 小批次大小
+  num_sgd_iter: 10                # 每批次 SGD 迭代次數
+
+# PPO 超參數
+ppo_config:
+  lr: 3.0e-4              # 學習率
+  gamma: 0.99             # 折扣因子
+  lambda: 0.95            # GAE lambda
+  clip_param: 0.2         # PPO 裁剪參數
+  entropy_coeff: 0.01     # 熵係數（探索）
+  vf_loss_coeff: 0.5      # 價值函數損失係數
+  kl_coeff: 0.2           # KL 散度係數
+  kl_target: 0.01         # KL 散度目標
+
+# 網絡架構
+model:
+  fcnet_hiddens: [64, 64]     # 隱藏層大小
+  fcnet_activation: "relu"     # 激活函數
+  use_lstm: false             # 是否使用 LSTM
+  max_seq_len: 20             # LSTM 最大序列長度（如果使用）
+
+# 多智能體配置
+multiagent:
+  # 策略配置
+  shared_policy: true           # 是否使用共享策略
+  
+  # 如果使用個別策略，定義每個智能體的策略
+  policies:
+    shared_policy:
+      # 將由代碼自動配置
+      pass
+    
+  # 策略映射函數將在代碼中定義
+  policy_mapping_fn: "shared"   # "shared" 或 "individual"
+
+# 資源配置
+resources:
+  num_cpus: 8               # CPU 核心數
+  num_gpus: 0               # GPU 數量（0 = 不使用 GPU）
+  num_gpus_per_worker: 0    # 每個工作者的 GPU 數量
+
+# 檢查點和日誌
+checkpoint:
+  save_freq: 100            # 檢查點保存頻率（每 N 次迭代）
+  keep_checkpoints: -1      # 保留所有檢查點 (-1 = 無限制)
+  checkpoint_dir: "./checkpoints/mappo_blotto"  # 檢查點目錄
+  save_all: true            # 保存所有 checkpoint（自定義選項）
+
+logging:
+  log_level: "INFO"         # 日誌級別
+  tensorboard_dir: "./logs/tensorboard"  # TensorBoard 日誌目錄
+  print_freq: 10            # 打印頻率（每 N 次迭代）
+
+# 評估配置
+evaluation:
+  evaluation_interval: 50   # 評估頻率（每 N 次迭代）
+  evaluation_duration: 10   # 評估遊戲數量
+  evaluation_parallel_to_training: true  # 是否並行評估
+
+# 實驗配置
+experiment:
+  name: "mappo_blotto_experiment"  # 實驗名稱
+  tags: ["mappo", "blotto", "marl"]  # 標籤
+  description: "MAPPO training on Colonel Blotto game"  # 描述
+  
+# 高級配置
+advanced:
+  # 探索配置
+  exploration_config:
+    type: "StochasticSampling"  # 探索類型
+  
+  # 優化器配置
+  optimizer:
+    type: "adam"
+    eps: 1.0e-5
+  
+  # 梯度配置
+  grad_clip: 40.0           # 梯度裁剪
+  
+  # 其他配置
+  batch_mode: "complete_episodes"  # 批次模式
+  observation_filter: "NoFilter"   # 觀察過濾器
+  
+# 調試和監控
+debug:
+  log_sys_usage: true       # 記錄系統使用情況
+  eager_tracing: false      # 即時追蹤（調試用）
+  seed: 42                  # 隨機種子

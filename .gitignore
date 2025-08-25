@@ -50,7 +50,52 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
+*.out
 
 # Temporary files
 *.tmp
 *.temp
+
+# Machine Learning / RL specific
+checkpoints/
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.ckpt
+*.model
+wandb/
+mlruns/
+.neptune/
+
+# TensorBoard
+runs/
+tb_logs/
+tensorboard/
+
+# Ray/RLlib
+ray_results/
+~/ray_results/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Data files
+data/
+datasets/
+*.csv
+*.json
+*.h5
+*.hdf5
+*.parquet
+
+# Model outputs
+outputs/
+results/
+experiments/
+
+# Cache
+.cache/
+__pycache__/

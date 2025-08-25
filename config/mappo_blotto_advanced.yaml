@@ -1,0 +1,91 @@
+# 高級 Colonel Blotto MAPPO 配置 - 適合正式訓練
+
+# 環境配置
+env_config:
+  num_fields: 5          # 更複雜的環境
+  num_total_units: 50    # 更多單位
+  num_rounds: 20         # 更長的遊戲
+  render_mode: null
+
+# 訓練配置
+training:
+  algorithm: "PPO"
+  framework: "torch"
+  num_workers: 8         # 更多並行工作者
+  num_envs_per_worker: 1
+  training_iterations: 5000  # 長期訓練
+  
+  rollout_fragment_length: 400
+  train_batch_size: 8000     # 大批次訓練
+  sgd_minibatch_size: 256
+  num_sgd_iter: 15
+
+# PPO 超參數 - 針對複雜環境優化
+ppo_config:
+  lr: 1.0e-4             # 較低的學習率用於穩定訓練
+  gamma: 0.995           # 更高的折扣因子用於長期遊戲
+  lambda: 0.98
+  clip_param: 0.15       # 較小的裁剪用於穩定性
+  entropy_coeff: 0.005   # 較低的探索係數
+  vf_loss_coeff: 0.5
+  kl_coeff: 0.1
+  kl_target: 0.005
+
+# 網絡架構 - 更大的網絡用於複雜策略
+model:
+  fcnet_hiddens: [128, 128, 64]
+  fcnet_activation: "relu"
+  use_lstm: false
+  
+# 多智能體配置 - 個別策略
+multiagent:
+  shared_policy: false   # 使用個別策略
+  policy_mapping_fn: "individual"
+
+# 資源配置 - 高性能設置
+resources:
+  num_cpus: 16
+  num_gpus: 1            # 使用 GPU 加速
+  num_gpus_per_worker: 0
+
+# 檢查點和日誌
+checkpoint:
+  save_freq: 200
+  keep_checkpoints: 10
+  checkpoint_dir: "./checkpoints/mappo_blotto_advanced"
+
+logging:
+  log_level: "INFO"
+  tensorboard_dir: "./logs/tensorboard_advanced"
+  print_freq: 20
+
+# 評估配置
+evaluation:
+  evaluation_interval: 100
+  evaluation_duration: 20
+  evaluation_parallel_to_training: true
+
+# 實驗配置
+experiment:
+  name: "mappo_blotto_advanced_training"
+  tags: ["mappo", "blotto", "advanced", "individual_policies"]
+  description: "Advanced MAPPO training with individual policies and complex environment"
+
+# 高級配置
+advanced:
+  exploration_config:
+    type: "StochasticSampling"
+  
+  optimizer:
+    type: "adam"
+    eps: 1.0e-5
+  
+  grad_clip: 30.0
+  batch_mode: "complete_episodes"
+  observation_filter: "NoFilter"
+
+# 調試配置
+debug:
+  log_sys_usage: true
+  eager_tracing: false
+  seed: 12345
